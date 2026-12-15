@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberSec & Ransomware Photobooth</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --neon-green: #00ff41;
+      --alert-red: #ff2a55;
+      --cyber-cyan: #00f0ff;
+    }
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: #090b10;
+      color: #e2e8f0;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(255, 42, 85, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 80%, rgba(0, 255, 65, 0.08), transparent 35%),
+        linear-gradient(rgba(18, 22, 33, 0.9), rgba(9, 11, 16, 0.95));
+    }
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #111520; }
+    ::-webkit-scrollbar-thumb { background: #2d3748; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4a5568; }
+
+    /* Strip Themes */
+    .strip-white {
+      background-color: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+    }
+    .strip-ransom {
+      background-color: #140508;
+      border: 2px solid #ff2a55;
+      color: #ff2a55;
+      box-shadow: 0 0 30px rgba(255, 42, 85, 0.35);
+    }
+    .strip-matrix {
+      background-color: #031106;
+      border: 2px solid #00ff41;
+      color: #00ff41;
+      box-shadow: 0 0 30px rgba(0, 255, 65, 0.25);
+    }
+    .strip-cyber {
+      background: linear-gradient(180deg, #0b132b 0%, #1c2541 100%);
+      border: 2px solid #00f0ff;
+      color: #00f0ff;
+      box-shadow: 0 0 30px rgba(0, 240, 255, 0.25);
+    }
+
+    /* Sticker overlay */
+    .sticker-item {
+      position: absolute;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      transform-origin: center center;
+      transition: filter 0.15s ease;
+    }
+    .sticker-item:active { cursor: grabbing; }
+    .sticker-item.selected {
+      outline: 2px dashed #00f0ff;
+      outline-offset: 4px;
+      border-radius: 6px;
+      background: rgba(0, 240, 255, 0.08);
+    }
+
+    /* Camera Filters */
+    .filter-none { filter: none; }
+    .filter-matrix { filter: contrast(1.2) brightness(0.95) sepia(1) hue-rotate(70deg) saturate(3); }
+    .filter-ransom { filter: contrast(1.25) brightness(0.9) sepia(1) hue-rotate(315deg) saturate(3.5); }
+    .filter-cyber { filter: contrast(1.15) saturate(1.4) hue-rotate(175deg); }
+    .filter-bw { filter: grayscale(1) contrast(1.35); }
+    .filter-glitch { filter: contrast(1.4) saturate(1.8) hue-rotate(25deg); }
+
+    @keyframes flashAnim {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+    .flash-active {
+      animation: flashAnim 0.45s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-rose-500/10 border border-rose-500/40 flex items-center justify-center text-rose-500">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+            CYBER<span class="text-rose-500">BOOTH</span>
+            <span class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">v2.7 // DRIVE_SYNC</span>
+          </h1>
+          <p class="text-xs text-slate-400">ตู้ถ่ายรูปสติกเกอร์ธีมเทคโนโลยี &amp; ความปลอดภัยไซเบอร์</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnResetAll" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+          ล้างรูปทั้งหมด
+        </button>
+        <button id="btnSaveDrive" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 flex items-center gap-2 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M12 16V4m0 0l-4 4m4-4l4 4"></path>
+            <path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"></path>
+          </svg>
+          บันทึกลง Google Drive
+        </button>
+        <button id="btnDownload" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white shadow-lg shadow-rose-600/25 flex items-center gap-2 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          บันทึกรูปภาพ (.PNG)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Left Column: Camera & Filters -->
+    <section class="lg:col-span-5 flex flex-col gap-4">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="text-xs font-mono-tech text-emerald-400 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            LIVE_FEED // CAMERA_01
+          </span>
+          <div class="flex items-center gap-2">
+            <select id="cameraSelect" title="เลือกกล้อง" class="max-w-[140px] text-xs px-2 py-1 rounded bg-slate-800 text-slate-200 border border-slate-700 focus:outline-none focus:border-cyan-400">
+              <option value="">กล้องเริ่มต้น</option>
+            </select>
+            <button id="btnFlipMirror" class="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">
+              กลับด้านกระจก: เปิด
+            </button>
+            <button id="btnToggleCam" class="text-xs px-2.5 py-1 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40">
+              เปิดกล้อง
+            </button>
+          </div>
+        </div>
+
+        <!-- Video Preview Box -->
+        <div class="relative aspect-square w-full bg-black rounded-xl overflow-hidden border border-slate-800 flex items-center justify-center">
+          <video id="videoPreview" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1] filter-none"></video>
+          <div id="flashOverlay" class="absolute inset-0 bg-white opacity-0 pointer-events-none"></div>
+
+          <!-- Camera Placeholder -->
+          <div id="camPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/95 text-center p-6">
+            <svg class="w-12 h-12 text-slate-600 mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            <p class="text-sm text-slate-300 font-medium mb-1">ยังไม่ได้เชื่อมต่อกล้องเว็บแคม</p>
+            <p class="text-xs text-slate-500 mb-4">กดปุ่มเปิดกล้องด้านล่าง หรืออัปโหลดรูปใส่แต่ละช่องได้โดยตรง</p>
+            <button id="btnStartCamCenter" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
+              เปิดใช้งานกล้องทันที
+            </button>
+          </div>
+
+          <!-- Countdown Display -->
+          <div id="countdownOverlay" class="hidden absolute inset-0 bg-black/40 backdrop-blur-[2px] flex flex-col items-center justify-center">
+            <span id="countdownText" class="text-7xl font-mono-tech font-extrabold text-white drop-shadow-[0_0_20px_rgba(255,42,85,0.9)]">3</span>
+            <span id="shotProgressText" class="mt-2 text-xs font-mono-tech px-3 py-1 rounded-full bg-rose-600 text-white">กำลังถ่ายช็อตที่ 1 / 3</span>
+          </div>
+        </div>
+
+        <!-- Capture Controls -->
+        <div class="mt-4 grid grid-cols-2 gap-2.5">
+          <button id="btnAutoShoot" class="col-span-2 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10"></circle>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            ถ่ายอัตโนมัติ 3 ช็อตต่อเนื่อง
+          </button>
+
+          <button id="btnSingleShoot" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold border border-slate-700 transition">
+            ถ่ายทีละช่อง (ช่องถัดไป)
+          </button>
+
+          <label class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 text-center cursor-pointer transition">
+            อัปโหลดรูปจากเครื่อง
+            <input type="file" id="fileUploadInput" accept="image/*" multiple class="hidden" />
+          </label>
+        </div>
+
+        <!-- Filter Selector -->
+        <div class="mt-4 pt-4 border-t border-slate-800">
+          <label class="block text-xs font-semibold text-slate-400 mb-2">ฟิลเตอร์สีไซเบอร์ (CYBER FILTERS)</label>
+          <div class="grid grid-cols-3 gap-2" id="filterButtons">
+            <button data-filter="filter-none" class="filter-btn active px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/50">ปกติ (Normal)</button>
+            <button data-filter="filter-matrix" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:border-slate-500">Matrix Green</button>
+            <button data-filter="filter-ransom" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:border-slate-500">Ransom Red</button>
+            <button data-filter="filter-cyber" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:border-slate-500">Neon Cyber</button>
+            <button data-filter="filter-bw" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:border-slate-500">Hacker B&amp;W</button>
+            <button data-filter="filter-glitch" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:border-slate-500">Glitch Alert</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Center Column: 3-Slot Vertical Photo Strip -->
+    <section class="lg:col-span-3 flex flex-col items-center">
+      <div class="text-xs text-slate-400 mb-2 flex items-center gap-1.5">
+        <span>คลิกที่สติกเกอร์บนกรอบรูปเพื่อย้าย/ย่อขยาย</span>
+      </div>
+
+      <!-- The Photo Strip Container -->
+      <div id="photoStrip" class="strip-white relative w-[250px] p-3.5 pb-5 rounded-sm transition-all duration-300 select-none">
+        <div class="flex flex-col gap-3">
+          <!-- Frame 0 -->
+          <div class="photo-slot group relative aspect-square w-full bg-black overflow-hidden border border-black/10" data-slot="0">
+            <img id="slotImg0" class="hidden w-full h-full object-cover" alt="Slot 1" />
+            <div id="slotEmpty0" class="w-full h-full flex flex-col items-center justify-center text-slate-500">
+              <svg class="w-10 h-10 opacity-75" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+              <span class="text-[10px] font-mono-tech mt-1 opacity-60">FRAME_01</span>
+            </div>
+            <button onclick="retakeSlot(0)" title="ถ่ายซ่อมช่องนี้" class="opacity-0 group-hover:opacity-100 absolute top-1.5 right-1.5 px-2 py-0.5 rounded bg-black/80 text-white text-[10px] font-medium border border-white/20 transition">
+              ถ่ายซ่อม
+            </button>
+          </div>
+
+          <!-- Frame 1 -->
+          <div class="photo-slot group relative aspect-square w-full bg-black overflow-hidden border border-black/10" data-slot="1">
+            <img id="slotImg1" class="hidden w-full h-full object-cover" alt="Slot 2" />
+            <div id="slotEmpty1" class="w-full h-full flex flex-col items-center justify-center text-slate-500">
+              <svg class="w-10 h-10 opacity-75" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+              <span class="text-[10px] font-mono-tech mt-1 opacity-60">FRAME_02</span>
+            </div>
+            <button onclick="retakeSlot(1)" title="ถ่ายซ่อมช่องนี้" class="opacity-0 group-hover:opacity-100 absolute top-1.5 right-1.5 px-2 py-0.5 rounded bg-black/80 text-white text-[10px] font-medium border border-white/20 transition">
+              ถ่ายซ่อม
+            </button>
+          </div>
+
+          <!-- Frame 2 -->
+          <div class="photo-slot group relative aspect-square w-full bg-black overflow-hidden border border-black/10" data-slot="2">
+            <img id="slotImg2" class="hidden w-full h-full object-cover" alt="Slot 3" />
+            <div id="slotEmpty2" class="w-full h-full flex flex-col items-center justify-center text-slate-500">
+              <svg class="w-10 h-10 opacity-75" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+              <span class="text-[10px] font-mono-tech mt-1 opacity-60">FRAME_03</span>
+            </div>
+            <button onclick="retakeSlot(2)" title="ถ่ายซ่อมช่องนี้" class="opacity-0 group-hover:opacity-100 absolute top-1.5 right-1.5 px-2 py-0.5 rounded bg-black/80 text-white text-[10px] font-medium border border-white/20 transition">
+              ถ่ายซ่อม
+            </button>
+          </div>
+        </div>
+
+        <!-- Strip Footer Caption -->
+        <div class="mt-3 pt-1 flex items-center justify-between font-mono-tech text-[10px] tracking-wider opacity-85">
+          <span id="stripCaptionDisplay" class="font-bold truncate max-w-[155px]">Ransomware</span>
+          <span id="stripDateDisplay">2026.12.15</span>
+        </div>
+
+        <!-- Sticker Layer -->
+        <div id="stickerLayer" class="absolute inset-0 overflow-hidden pointer-events-auto"></div>
+      </div>
+    </section>
+
+    <!-- Right Column: Frame Themes & Stickers -->
+    <section class="lg:col-span-4 flex flex-col gap-4">
+      <!-- Frame Theme & Caption -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-3">1. เลือกรูปแบบกรอบ &amp; ข้อความท้ายรูป</h2>
+        <div class="grid grid-cols-2 gap-2 mb-3" id="themeButtons">
+          <button data-theme="strip-white" class="theme-btn active px-3 py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 border-2 border-cyan-400">
+            Classic White
+          </button>
+          <button data-theme="strip-ransom" class="theme-btn px-3 py-2 rounded-lg text-xs font-semibold bg-[#140508] text-rose-500 border border-rose-500/50">
+            Ransomware Alert
+          </button>
+          <button data-theme="strip-matrix" class="theme-btn px-3 py-2 rounded-lg text-xs font-semibold bg-[#031106] text-emerald-400 border border-emerald-500/50">
+            Matrix Terminal
+          </button>
+          <button data-theme="strip-cyber" class="theme-btn px-3 py-2 rounded-lg text-xs font-semibold bg-slate-950 text-cyan-400 border border-cyan-500/50">
+            Cyber Shield
+          </button>
+        </div>
+
+        <div class="flex gap-2">
+          <input id="captionInput" type="text" maxlength="24" value="Ransomware" placeholder="พิมพ์ข้อความท้ายกรอบ..." class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs font-mono-tech text-white focus:outline-none focus:border-cyan-400" />
+          <button id="btnRandomQuote" title="สุ่มข้อความไซเบอร์" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700">
+            สุ่มคำ
+          </button>
+        </div>
+      </div>
+
+      <!-- Sticker Gallery -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">2. สติกเกอร์เทคโนโลยี &amp; ไวรัส</h2>
+          <div class="flex gap-1 text-[11px]" id="stickerTabs">
+            <button data-cat="all" class="cat-btn px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-medium">ทั้งหมด</button>
+            <button data-cat="virus" class="cat-btn px-2 py-0.5 rounded bg-slate-800 text-slate-400 hover:text-white">ไวรัส</button>
+            <button data-cat="tech" class="cat-btn px-2 py-0.5 rounded bg-slate-800 text-slate-400 hover:text-white">เทคโนโลยี</button>
+          </div>
+        </div>
+
+        <!-- Sticker Grid -->
+        <div id="stickerGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-[270px] overflow-y-auto pr-1"></div>
+
+        <!-- Active Sticker Transform Controls -->
+        <div id="stickerControls" class="mt-4 pt-3 border-t border-slate-800 hidden">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-cyan-400">ปรับแต่งสติกเกอร์ที่เลือก</span>
+            <button id="btnDeleteSticker" class="text-xs px-2 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30">
+              ลบสติกเกอร์
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="text-slate-400 block mb-1">ขนาด: <span id="scaleVal">100%</span></label>
+              <input id="stickerScale" type="range" min="40" max="220" value="100" class="w-full accent-cyan-400" />
+            </div>
+            <div>
+              <label class="text-slate-400 block mb-1">หมุน: <span id="rotateVal">0°</span></label>
+              <input id="stickerRotate" type="range" min="-180" max="180" value="0" class="w-full accent-cyan-400" />
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-3 flex justify-between items-center text-[11px] text-slate-500">
+          <span>คลิกสติกเกอร์เพื่อแปะลงบนภาพ</span>
+          <button id="btnClearStickers" class="text-slate-400 hover:text-rose-400 underline">ล้างสติกเกอร์ทั้งหมด</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <canvas id="exportCanvas" class="hidden"></canvas>
+
+  <script>
+    // ========================
+    // 0. Google Drive Config
+    // ========================
+    const GOOGLE_DRIVE_UPLOAD_URL = 'YOUR_APPS_SCRIPT_WEB_APP_URL';
+
+    // ========================
+    // 1. Sticker SVG Library
+    // ========================
+    const STICKERS = [
+      {
+        id: 'ransom-lock',
+        name: 'ไฟล์ถูกเข้ารหัส',
+        cat: 'virus',
+        svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <rect x="14" y="48" width="92" height="62" rx="12" fill="#ff1e42" stroke="#ffffff" stroke-width="4"/>
+          <path d="M36 48V34a24 24 0 0 1 48 0v14" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="60" cy="73" r="8" fill="#140508"/>
+          <path d="M56 77l-3 15h14l-3-15z" fill="#140508"/>
+          <rect x="18" y="92" width="84" height="14" rx="4" fill="#000000"/>
+          <text x="60" y="102" font-family="monospace" font-weight="bold" font-size="9" fill="#ff2a55" text-anchor="middle">ENCRYPTED!</text>
+        </svg>`
+      },
+      {
+        id: 'hacked-popup',
+        name: 'หน้าต่างแฮก',
+        cat: 'virus',
+        svg: `<svg viewBox="0 0 150 100" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="6" width="138" height="88" rx="8" fill="#180408" stroke="#ff2a55" stroke-width="4"/>
+          <rect x="6" y="6" width="138" height="22" rx="6" fill="#ff2a55"/>
+          <circle cx="20" cy="17" r="4" fill="#fff"/>
+          <circle cx="32" cy="17" r="4" fill="#fff"/>
+          <text x="82" y="20" font-family="monospace" font-weight="bold" font-size="10" fill="#fff" text-anchor="middle">ALERT.EXE</text>
+          <text x="75" y="54" font-family="monospace" font-weight="900" font-size="16" fill="#ff2a55" text-anchor="middle">YOUR FILES</text>
+          <text x="75" y="75" font-family="monospace" font-weight="900" font-size="15" fill="#ffffff" text-anchor="middle">ARE LOCKED!</text>
+        </svg>`
+      },
+      {
+        id: 'virus-skull',
+        name: 'กะโหลกไวรัส',
+        cat: 'virus',
+        svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="60" cy="60" r="52" fill="#111" stroke="#ff2a55" stroke-width="5"/>
+          <path d="M60 22c-20 0-34 14-34 32 0 11 6 20 14 25v13h40V79c8-5 14-14 14-25 0-18-14-32-34-32z" fill="#ffffff"/>
+          <circle cx="47" cy="54" r="8" fill="#ff1e42"/>
+          <circle cx="73" cy="54" r="8" fill="#ff1e42"/>
+          <polygon points="60,63 54,73 66,73" fill="#111"/>
+          <line x1="48" y1="84" x2="48" y2="92" stroke="#111" stroke-width="4"/>
+          <line x1="60" y1="84" x2="60" y2="92" stroke="#111" stroke-width="4"/>
+          <line x1="72" y1="84" x2="72" y2="92" stroke="#111" stroke-width="4"/>
+        </svg>`
+      },
+      {
+        id: 'ransom-btc',
+        name: 'เรียกค่าไถ่ BTC',
+        cat: 'virus',
+        svg: `<svg viewBox="0 0 130 110" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="14" width="114" height="82" rx="14" fill="#f59e0b" stroke="#fff" stroke-width="4"/>
+          <circle cx="42" cy="55" r="24" fill="#111"/>
+          <text x="42" y="64" font-family="sans-serif" font-weight="900" font-size="28" fill="#fbbf24" text-anchor="middle">₿</text>
+          <text x="90" y="48" font-family="monospace" font-weight="900" font-size="13" fill="#111" text-anchor="middle">PAY</text>
+          <text x="90" y="65" font-family="monospace" font-weight="900" font-size="13" fill="#111" text-anchor="middle">RANSOM</text>
+          <text x="90" y="80" font-family="monospace" font-weight="bold" font-size="10" fill="#78350f" text-anchor="middle">24:00:00</text>
+        </svg>`
+      },
+      {
+        id: 'warning-hazard',
+        name: 'ป้ายเตือนภัย',
+        cat: 'virus',
+        svg: `<svg viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="60,10 112,98 8,98" fill="#facc15" stroke="#111" stroke-width="6" stroke-linejoin="round"/>
+          <rect x="55" y="38" width="10" height="32" rx="4" fill="#111"/>
+          <circle cx="60" cy="82" r="6" fill="#111"/>
+        </svg>`
+      },
+      {
+        id: 'trojan-bug',
+        name: 'หนอนโทรจัน',
+        cat: 'virus',
+        svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="60" cy="66" rx="28" ry="34" fill="#e11d48" stroke="#fff" stroke-width="4"/>
+          <circle cx="60" cy="30" r="14" fill="#111" stroke="#fff" stroke-width="3"/>
+          <path d="M32 52L12 40M30 68L10 68M34 84L14 96M88 52l20-12M90 68l20 0M86 84l20 12" stroke="#ff2a55" stroke-width="5" stroke-linecap="round"/>
+          <line x1="60" y1="36" x2="60" y2="98" stroke="#111" stroke-width="3"/>
+          <circle cx="50" cy="58" r="4" fill="#fff"/>
+          <circle cx="70" cy="58" r="4" fill="#fff"/>
+        </svg>`
+      },
+      {
+        id: 'access-denied',
+        name: 'Access Denied',
+        cat: 'virus',
+        svg: `<svg viewBox="0 0 160 70" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="10" width="148" height="50" rx="6" transform="rotate(-4 80 35)" fill="#1a0308" stroke="#ff2a55" stroke-width="4"/>
+          <text x="80" y="42" transform="rotate(-4 80 35)" font-family="monospace" font-weight="900" font-size="16" fill="#ff2a55" text-anchor="middle">ACCESS DENIED</text>
+        </svg>`
+      },
+      {
+        id: 'hacker-glasses',
+        name: 'แว่นพิกเซลแฮกเกอร์',
+        cat: 'tech',
+        svg: `<svg viewBox="0 0 160 60" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="14" width="144" height="8" fill="#111"/>
+          <rect x="18" y="14" width="52" height="28" fill="#111"/>
+          <rect x="90" y="14" width="52" height="28" fill="#111"/>
+          <rect x="24" y="20" width="10" height="6" fill="#00ff41"/>
+          <rect x="38" y="26" width="10" height="6" fill="#00ff41"/>
+          <rect x="96" y="20" width="10" height="6" fill="#00ff41"/>
+          <rect x="110" y="26" width="10" height="6" fill="#00ff41"/>
+        </svg>`
+      },
+      {
+        id: 'cyber-shield',
+        name: 'โล่แอนตี้ไวรัส',
+        cat: 'tech',
+        svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <path d="M60 12L102 28v32c0 28-18 46-42 52-24-6-42-24-42-52V28L60 12z" fill="#0284c7" stroke="#ffffff" stroke-width="4"/>
+          <path d="M42 62l12 12 26-28" fill="none" stroke="#00ff41" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`
+      },
+      {
+        id: 'ai-chip',
+        name: 'ชิปประมวลผล AI',
+        cat: 'tech',
+        svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <rect x="28" y="28" width="64" height="64" rx="10" fill="#0f172a" stroke="#00f0ff" stroke-width="4"/>
+          <rect x="40" y="40" width="40" height="40" rx="4" fill="#00f0ff" fill-opacity="0.2" stroke="#00f0ff" stroke-width="2"/>
+          <text x="60" y="66" font-family="monospace" font-weight="900" font-size="18" fill="#00f0ff" text-anchor="middle">AI</text>
+          <path d="M44 14v14M60 14v14M76 14v14M44 92v14M60 92v14M76 92v14M14 44h14M14 60h14M14 76h14M92 44h14M92 60h14M92 76h14" stroke="#00f0ff" stroke-width="4" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'binary-matrix',
+        name: 'รหัสไบนารี 01',
+        cat: 'tech',
+        svg: `<svg viewBox="0 0 130 90" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="8" width="118" height="74" rx="10" fill="#021408" stroke="#00ff41" stroke-width="3"/>
+          <text x="65" y="34" font-family="monospace" font-weight="bold" font-size="16" fill="#00ff41" text-anchor="middle">01001000</text>
+          <text x="65" y="54" font-family="monospace" font-weight="bold" font-size="16" fill="#00ff41" text-anchor="middle">11010110</text>
+          <text x="65" y="72" font-family="monospace" font-weight="bold" font-size="14" fill="#4ade80" text-anchor="middle">&lt;SECURED/&gt;</text>
+        </svg>`
+      },
+      {
+        id: 'decrypt-key',
+        name: 'กุญแจถอดรหัส',
+        cat: 'tech',
+        svg: `<svg viewBox="0 0 130 80" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="34" cy="40" r="20" fill="#10b981" stroke="#fff" stroke-width="4"/>
+          <circle cx="34" cy="40" r="7" fill="#064e3b"/>
+          <rect x="52" y="34" width="66" height="12" rx="4" fill="#10b981" stroke="#fff" stroke-width="3"/>
+          <rect x="92" y="46" width="10" height="14" fill="#10b981"/>
+          <rect x="108" y="46" width="10" height="18" fill="#10b981"/>
+        </svg>`
+      },
+      {
+        id: 'terminal-root',
+        name: 'หน้าต่าง Terminal',
+        cat: 'tech',
+        svg: `<svg viewBox="0 0 140 90" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="8" width="128" height="74" rx="8" fill="#090d16" stroke="#38bdf8" stroke-width="3"/>
+          <line x1="6" y1="24" x2="134" y2="24" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="18" cy="16" r="3" fill="#f43f5e"/>
+          <circle cx="28" cy="16" r="3" fill="#facc15"/>
+          <circle cx="38" cy="16" r="3" fill="#22c55e"/>
+          <text x="16" y="46" font-family="monospace" font-weight="bold" font-size="13" fill="#38bdf8">root@cyber:~#</text>
+          <text x="16" y="66" font-family="monospace" font-weight="bold" font-size="13" fill="#00ff41">&gt; block_virus</text>
+        </svg>`
+      },
+      {
+        id: 'cyber-bot',
+        name: 'หุ่นยนต์ AI Bot',
+        cat: 'tech',
+        svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <line x1="60" y1="12" x2="60" y2="28" stroke="#00f0ff" stroke-width="5"/>
+          <circle cx="60" cy="10" r="6" fill="#ff2a55"/>
+          <rect x="22" y="28" width="76" height="64" rx="16" fill="#1e293b" stroke="#00f0ff" stroke-width="4"/>
+          <rect x="34" y="44" width="52" height="22" rx="8" fill="#090d16"/>
+          <circle cx="47" cy="55" r="5" fill="#00f0ff"/>
+          <circle cx="73" cy="55" r="5" fill="#00f0ff"/>
+          <rect x="44" y="74" width="32" height="6" rx="3" fill="#00ff41"/>
+        </svg>`
+      }
+    ];
+
+    const CYBER_QUOTES = [
+      'SYSTEM_ENCRYPTED',
+      'NO_RANSOM_PAID',
+      'FIREWALL_ACTIVE',
+      'ZERO_DAY_PROTECT',
+      'HACK_THE_PLANET',
+      'BACKUP_YOUR_DATA',
+      'MALWARE_BLOCKED',
+      'CYBER_SECURITY_OK'
+    ];
+
+    // ========================
+    // 2. App State
+    // ========================
+    const state = {
+      stream: null,
+      selectedDeviceId: '',
+      isMirrored: true,
+      currentFilter: 'filter-none',
+      currentTheme: 'strip-white',
+      photos: [null, null, null],
+      stickers: [],
+      selectedStickerId: null,
+      isShooting: false
+    };
+
+    // DOM Elements
+    const video = document.getElementById('videoPreview');
+    const cameraSelect = document.getElementById('cameraSelect');
+    const camPlaceholder = document.getElementById('camPlaceholder');
+    const btnToggleCam = document.getElementById('btnToggleCam');
+    const btnStartCamCenter = document.getElementById('btnStartCamCenter');
+    const btnFlipMirror = document.getElementById('btnFlipMirror');
+    const btnAutoShoot = document.getElementById('btnAutoShoot');
+    const btnSingleShoot = document.getElementById('btnSingleShoot');
+    const fileUploadInput = document.getElementById('fileUploadInput');
+    const countdownOverlay = document.getElementById('countdownOverlay');
+    const countdownText = document.getElementById('countdownText');
+    const shotProgressText = document.getElementById('shotProgressText');
+    const flashOverlay = document.getElementById('flashOverlay');
+    const photoStrip = document.getElementById('photoStrip');
+    const stickerLayer = document.getElementById('stickerLayer');
+    const stickerGrid = document.getElementById('stickerGrid');
+    const stickerControls = document.getElementById('stickerControls');
+    const stickerScale = document.getElementById('stickerScale');
+    const stickerRotate = document.getElementById('stickerRotate');
+    const scaleVal = document.getElementById('scaleVal');
+    const rotateVal = document.getElementById('rotateVal');
+    const btnSaveDrive = document.getElementById('btnSaveDrive');
+
+    // Set Today Date
+    const now = new Date();
+    document.getElementById('stripDateDisplay').textContent =
+      `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
+
+    // ========================
+    // 3. Camera Handling
+    // ========================
+    async function refreshCameraList() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const cams = devices.filter(d => d.kind === 'videoinput');
+        const currentVal = state.selectedDeviceId || cameraSelect.value;
+        cameraSelect.innerHTML = '';
+        if (cams.length === 0) {
+          cameraSelect.innerHTML = '<option value="">ไม่พบกล้อง</option>';
+          return;
+        }
+        cams.forEach((cam, idx) => {
+          const opt = document.createElement('option');
+          opt.value = cam.deviceId;
+          opt.textContent = cam.label || `กล้อง #${idx + 1}`;
+          cameraSelect.appendChild(opt);
+        });
+        if (currentVal && cams.some(c => c.deviceId === currentVal)) {
+          cameraSelect.value = currentVal;
+        }
+      } catch (e) {
+        console.warn('enumerateDevices failed:', e);
+      }
+    }
+
+    async function startCamera() {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          alert('เบราว์เซอร์นี้ไม่รองรับการเข้าถึงกล้อง หรือไม่ได้เปิดผ่าน HTTPS / localhost');
+          return;
+        }
+
+        if (state.stream) {
+          state.stream.getTracks().forEach(t => t.stop());
+          state.stream = null;
+        }
+
+        const deviceId = cameraSelect.value || state.selectedDeviceId;
+        const videoConstraints = deviceId
+          ? { deviceId: { exact: deviceId }, width: { ideal: 720 }, height: { ideal: 720 } }
+          : { width: { ideal: 720 }, height: { ideal: 720 }, facingMode: 'user' };
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: videoConstraints,
+          audio: false
+        });
+
+        state.stream = stream;
+        const activeTrack = stream.getVideoTracks()[0];
+        if (activeTrack && activeTrack.getSettings().deviceId) {
+          state.selectedDeviceId = activeTrack.getSettings().deviceId;
+        }
+
+        video.srcObject = stream;
+        await video.play();
+        camPlaceholder.classList.add('hidden');
+        btnToggleCam.textContent = 'ปิดกล้อง';
+        await refreshCameraList();
+      } catch (err) {
+        console.error('Camera Error:', err);
+        alert(
+          `ไม่สามารถเปิดกล้องได้ (${err.name || 'Error'})\n` +
+          `กรุณาตรวจสอบว่าอนุญาตสิทธิ์กล้องในเบราว์เซอร์และระบบปฏิบัติการแล้ว หรือใช้ปุ่ม "อัปโหลดรูปจากเครื่อง" แทนครับ`
+        );
+      }
+    }
+
+    function stopCamera() {
+      if (state.stream) {
+        state.stream.getTracks().forEach(t => t.stop());
+        state.stream = null;
+      }
+      video.srcObject = null;
+      camPlaceholder.classList.remove('hidden');
+      btnToggleCam.textContent = 'เปิดกล้อง';
+    }
+
+    btnToggleCam.addEventListener('click', () => state.stream ? stopCamera() : startCamera());
+    btnStartCamCenter.addEventListener('click', startCamera);
+    cameraSelect.addEventListener('change', () => {
+      state.selectedDeviceId = cameraSelect.value;
+      if (state.stream) startCamera();
+    });
+
+    btnFlipMirror.addEventListener('click', () => {
+      state.isMirrored = !state.isMirrored;
+      video.style.transform = state.isMirrored ? 'scaleX(-1)' : 'scaleX(1)';
+      btnFlipMirror.textContent = `กลับด้านกระจก: ${state.isMirrored ? 'เปิด' : 'ปิด'}`;
+    });
+
+    // ========================
+    // 4. Filters & Themes
+    // ========================
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.className = 'filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:border-slate-500';
+        });
+        btn.className = 'filter-btn active px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/50';
+        state.currentFilter = btn.dataset.filter;
+        video.className = `w-full h-full object-cover ${state.currentFilter}`;
+      });
+    });
+
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('ring-2', 'ring-cyan-400'));
+        btn.classList.add('ring-2', 'ring-cyan-400');
+        photoStrip.classList.remove('strip-white', 'strip-ransom', 'strip-matrix', 'strip-cyber');
+        state.currentTheme = btn.dataset.theme;
+        photoStrip.classList.add(state.currentTheme);
+      });
+    });
+
+    const captionInput = document.getElementById('captionInput');
+    const stripCaptionDisplay = document.getElementById('stripCaptionDisplay');
+    captionInput.addEventListener('input', (e) => {
+      stripCaptionDisplay.textContent = e.target.value || 'CYBER_BOOTH';
+    });
+
+    document.getElementById('btnRandomQuote').addEventListener('click', () => {
+      const rand = CYBER_QUOTES[Math.floor(Math.random() * CYBER_QUOTES.length)];
+      captionInput.value = rand;
+      stripCaptionDisplay.textContent = rand;
+    });
+
+    // ========================
+    // 5. Photo Capture Logic
+    // ========================
+    function triggerFlash() {
+      flashOverlay.classList.remove('flash-active');
+      void flashOverlay.offsetWidth;
+      flashOverlay.classList.add('flash-active');
+    }
+
+    function captureFrameToSlot(slotIndex) {
+      if (!state.stream) return false;
+      const canvas = document.createElement('canvas');
+      const size = 600;
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      const vw = video.videoWidth || 600;
+      const vh = video.videoHeight || 600;
+      const minDim = Math.min(vw, vh);
+      const sx = (vw - minDim) / 2;
+      const sy = (vh - minDim) / 2;
+
+      ctx.save();
+      ctx.filter = getCanvasFilterString(state.currentFilter);
+      if (state.isMirrored) {
+        ctx.translate(size, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(video, sx, sy, minDim, minDim, 0, 0, size, size);
+      ctx.restore();
+
+      const dataUrl = canvas.toDataURL('image/png');
+      setSlotImage(slotIndex, dataUrl);
+      triggerFlash();
+      return true;
+    }
+
+    function getCanvasFilterString(filterClass) {
+      switch (filterClass) {
+        case 'filter-matrix': return 'contrast(1.2) brightness(0.95) sepia(1) hue-rotate(70deg) saturate(3)';
+        case 'filter-ransom': return 'contrast(1.25) brightness(0.9) sepia(1) hue-rotate(315deg) saturate(3.5)';
+        case 'filter-cyber': return 'contrast(1.15) saturate(1.4) hue-rotate(175deg)';
+        case 'filter-bw': return 'grayscale(1) contrast(1.35)';
+        case 'filter-glitch': return 'contrast(1.4) saturate(1.8) hue-rotate(25deg)';
+        default: return 'none';
+      }
+    }
+
+    function setSlotImage(slotIndex, dataUrl) {
+      state.photos[slotIndex] = dataUrl;
+      const img = document.getElementById(`slotImg${slotIndex}`);
+      const empty = document.getElementById(`slotEmpty${slotIndex}`);
+      img.src = dataUrl;
+      img.classList.remove('hidden');
+      empty.classList.add('hidden');
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    async function runCountdown(seconds, label) {
+      countdownOverlay.classList.remove('hidden');
+      shotProgressText.textContent = label;
+      for (let i = seconds; i >= 1; i--) {
+        countdownText.textContent = i;
+        await sleep(850);
+      }
+      countdownOverlay.classList.add('hidden');
+    }
+
+    btnAutoShoot.addEventListener('click', async () => {
+      if (state.isShooting) return;
+      if (!state.stream) await startCamera();
+      if (!state.stream) return;
+
+      state.isShooting = true;
+      btnAutoShoot.disabled = true;
+
+      for (let i = 0; i < 3; i++) {
+        await runCountdown(3, `กำลังถ่ายช็อตที่ ${i + 1} / 3`);
+        captureFrameToSlot(i);
+        await sleep(500);
+      }
+
+      state.isShooting = false;
+      btnAutoShoot.disabled = false;
+    });
+
+    btnSingleShoot.addEventListener('click', async () => {
+      if (state.isShooting) return;
+      if (!state.stream) await startCamera();
+      if (!state.stream) return;
+
+      const nextEmpty = state.photos.findIndex(p => p === null);
+      const targetSlot = nextEmpty !== -1 ? nextEmpty : 0;
+
+      state.isShooting = true;
+      await runCountdown(3, `กำลังถ่ายลงช่องที่ ${targetSlot + 1}`);
+      captureFrameToSlot(targetSlot);
+      state.isShooting = false;
+    });
+
+    window.retakeSlot = async function(slotIndex) {
+      if (state.isShooting) return;
+      if (!state.stream) await startCamera();
+      if (!state.stream) return;
+
+      state.isShooting = true;
+      await runCountdown(3, `ถ่ายซ่อมช่องที่ ${slotIndex + 1}`);
+      captureFrameToSlot(slotIndex);
+      state.isShooting = false;
+    };
+
+    fileUploadInput.addEventListener('change', (e) => {
+      const files = Array.from(e.target.files).slice(0, 3);
+      files.forEach((file, idx) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const emptyIdx = state.photos.findIndex(p => p === null);
+          const target = emptyIdx !== -1 ? emptyIdx : idx;
+          setSlotImage(target, ev.target.result);
+        };
+        reader.readAsDataURL(file);
+      });
+      e.target.value = '';
+    });
+
+    document.getElementById('btnResetAll').addEventListener('click', () => {
+      state.photos = [null, null, null];
+      for (let i = 0; i < 3; i++) {
+        document.getElementById(`slotImg${i}`).classList.add('hidden');
+        document.getElementById(`slotEmpty${i}`).classList.remove('hidden');
+      }
+      clearAllStickers();
+    });
+
+    // ========================
+    // 6. Sticker System
+    // ========================
+    function renderStickerGallery(category = 'all') {
+      stickerGrid.innerHTML = '';
+      const filtered = category === 'all' ? STICKERS : STICKERS.filter(s => s.cat === category);
+
+      filtered.forEach(st => {
+        const btn = document.createElement('button');
+        btn.className = 'group flex flex-col items-center justify-center p-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-cyan-500/50 transition';
+        btn.innerHTML = `
+          <div class="w-12 h-12 flex items-center justify-center group-hover:scale-110 transition-transform">${st.svg}</div>
+          <span class="text-[10px] text-slate-400 group-hover:text-white mt-1 truncate w-full text-center">${st.name}</span>
+        `;
+        btn.addEventListener('click', () => addStickerToStrip(st));
+        stickerGrid.appendChild(btn);
+      });
+    }
+
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cat-btn').forEach(b => {
+          b.className = 'cat-btn px-2 py-0.5 rounded bg-slate-800 text-slate-400 hover:text-white';
+        });
+        btn.className = 'cat-btn px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-medium';
+        renderStickerGallery(btn.dataset.cat);
+      });
+    });
+
+    function addStickerToStrip(stickerDef) {
+      const id = 'st_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
+      const stickerObj = {
+        id,
+        svg: stickerDef.svg,
+        x: 75 + Math.floor(Math.random() * 40 - 20),
+        y: 120 + Math.floor(Math.random() * 260),
+        scale: 1,
+        rotate: Math.floor(Math.random() * 20 - 10)
+      };
+      state.stickers.push(stickerObj);
+      createStickerDOM(stickerObj);
+      selectSticker(id);
+    }
+
+    function createStickerDOM(st) {
+      const el = document.createElement('div');
+      el.id = st.id;
+      el.className = 'sticker-item w-20 h-20 flex items-center justify-center';
+      el.innerHTML = st.svg;
+      updateStickerTransform(el, st);
+
+      let isDragging = false;
+      let startX, startY, origX, origY;
+
+      el.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        selectSticker(st.id);
+        isDragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        origX = st.x;
+        origY = st.y;
+        el.setPointerCapture(e.pointerId);
+      });
+
+      el.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        st.x = origX + (e.clientX - startX);
+        st.y = origY + (e.clientY - startY);
+        updateStickerTransform(el, st);
+      });
+
+      el.addEventListener('pointerup', (e) => {
+        isDragging = false;
+        el.releasePointerCapture(e.pointerId);
+      });
+
+      stickerLayer.appendChild(el);
+    }
+
+    function updateStickerTransform(el, st) {
+      el.style.left = `${st.x}px`;
+      el.style.top = `${st.y}px`;
+      el.style.transform = `scale(${st.scale}) rotate(${st.rotate}deg)`;
+    }
+
+    function selectSticker(id) {
+      state.selectedStickerId = id;
+      document.querySelectorAll('.sticker-item').forEach(el => {
+        el.classList.toggle('selected', el.id === id);
+      });
+      const st = state.stickers.find(s => s.id === id);
+      if (st) {
+        stickerControls.classList.remove('hidden');
+        stickerScale.value = Math.round(st.scale * 100);
+        scaleVal.textContent = `${stickerScale.value}%`;
+        stickerRotate.value = st.rotate;
+        rotateVal.textContent = `${st.rotate}°`;
+      } else {
+        stickerControls.classList.add('hidden');
+      }
+    }
+
+    stickerLayer.addEventListener('pointerdown', (e) => {
+      if (e.target === stickerLayer) selectSticker(null);
+    });
+
+    stickerScale.addEventListener('input', (e) => {
+      const st = state.stickers.find(s => s.id === state.selectedStickerId);
+      if (!st) return;
+      st.scale = Number(e.target.value) / 100;
+      scaleVal.textContent = `${e.target.value}%`;
+      updateStickerTransform(document.getElementById(st.id), st);
+    });
+
+    stickerRotate.addEventListener('input', (e) => {
+      const st = state.stickers.find(s => s.id === state.selectedStickerId);
+      if (!st) return;
+      st.rotate = Number(e.target.value);
+      rotateVal.textContent = `${st.rotate}°`;
+      updateStickerTransform(document.getElementById(st.id), st);
+    });
+
+    document.getElementById('btnDeleteSticker').addEventListener('click', () => {
+      if (!state.selectedStickerId) return;
+      const el = document.getElementById(state.selectedStickerId);
+      if (el) el.remove();
+      state.stickers = state.stickers.filter(s => s.id !== state.selectedStickerId);
+      selectSticker(null);
+    });
+
+    function clearAllStickers() {
+      stickerLayer.innerHTML = '';
+      state.stickers = [];
+      selectSticker(null);
+    }
+
+    document.getElementById('btnClearStickers').addEventListener('click', clearAllStickers);
+
+    // ========================
+    // 7. Export & Google Drive
+    // ========================
+    async function renderStripToCanvas() {
+      const scaleFactor = 3;
+      const stripW = 250;
+      const stripH = photoStrip.offsetHeight;
+
+      const canvas = document.getElementById('exportCanvas');
+      canvas.width = stripW * scaleFactor;
+      canvas.height = stripH * scaleFactor;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scaleFactor, scaleFactor);
+
+      // Background Theme
+      if (state.currentTheme === 'strip-white') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, stripW, stripH);
+      } else if (state.currentTheme === 'strip-ransom') {
+        ctx.fillStyle = '#140508';
+        ctx.fillRect(0, 0, stripW, stripH);
+        ctx.strokeStyle = '#ff2a55';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(1, 1, stripW - 2, stripH - 2);
+      } else if (state.currentTheme === 'strip-matrix') {
+        ctx.fillStyle = '#031106';
+        ctx.fillRect(0, 0, stripW, stripH);
+        ctx.strokeStyle = '#00ff41';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(1, 1, stripW - 2, stripH - 2);
+      } else if (state.currentTheme === 'strip-cyber') {
+        const grad = ctx.createLinearGradient(0, 0, 0, stripH);
+        grad.addColorStop(0, '#0b132b');
+        grad.addColorStop(1, '#1c2541');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, stripW, stripH);
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(1, 1, stripW - 2, stripH - 2);
+      }
+
+      // Draw 3 Photo Slots
+      const pad = 14;
+      const gap = 12;
+      const slotSize = stripW - pad * 2;
+
+      for (let i = 0; i < 3; i++) {
+        const y = pad + i * (slotSize + gap);
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(pad, y, slotSize, slotSize);
+
+        if (state.photos[i]) {
+          const img = await loadImage(state.photos[i]);
+          ctx.drawImage(img, pad, y, slotSize, slotSize);
+        } else {
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(pad + slotSize / 2, y + slotSize / 2, 16, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      // Draw Footer Text
+      const footerY = pad + 3 * slotSize + 2 * gap + 18;
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      ctx.fillStyle =
+        state.currentTheme === 'strip-white' ? '#0f172a' :
+        state.currentTheme === 'strip-ransom' ? '#ff2a55' :
+        state.currentTheme === 'strip-matrix' ? '#00ff41' : '#00f0ff';
+
+      ctx.textAlign = 'left';
+      ctx.fillText(stripCaptionDisplay.textContent, pad, footerY);
+      ctx.textAlign = 'right';
+      ctx.fillText(document.getElementById('stripDateDisplay').textContent, stripW - pad, footerY);
+
+      // Draw Stickers
+      for (const st of state.stickers) {
+        const svgBlob = new Blob([st.svg], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        const img = await loadImage(url);
+        URL.revokeObjectURL(url);
+
+        const boxSize = 80;
+        const centerX = st.x + boxSize / 2;
+        const centerY = st.y + boxSize / 2;
+
+        ctx.save();
+        ctx.translate(centerX, centerY);
+        ctx.rotate((st.rotate * Math.PI) / 180);
+        ctx.scale(st.scale, st.scale);
+        ctx.drawImage(img, -boxSize / 2, -boxSize / 2, boxSize, boxSize);
+        ctx.restore();
+      }
+
+      return canvas;
+    }
+
+    document.getElementById('btnDownload').addEventListener('click', async () => {
+      const canvas = await renderStripToCanvas();
+      const link = document.createElement('a');
+      link.download = `cyber-photobooth-${Date.now()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+
+
+    btnSaveDrive.addEventListener('click', async () => {
+      if (!GOOGLE_DRIVE_UPLOAD_URL || GOOGLE_DRIVE_UPLOAD_URL.includes('YOUR_APPS_SCRIPT_WEB_APP_URL')) {
+        alert('กรุณาใส่ Google Apps Script Web App URL ในตัวแปร GOOGLE_DRIVE_UPLOAD_URL ก่อนครับ');
+        return;
+      }
+
+      const originalHtml = btnSaveDrive.innerHTML;
+      btnSaveDrive.disabled = true;
+      btnSaveDrive.textContent = 'กำลังส่งไป Drive...';
+
+      try {
+        const canvas = await renderStripToCanvas();
+        const imageBase64 = canvas.toDataURL('image/png');
+        const fileName = `cyber-photobooth-${Date.now()}.png`;
+
+        const res = await fetch(GOOGLE_DRIVE_UPLOAD_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ fileName, imageBase64 })
+        });
+
+        const data = await res.json();
+        if (data.status === 'success') {
+          alert(`บันทึกลง Google Drive สำเร็จแล้ว!\nไฟล์: ${data.fileName}`);
+        } else {
+          throw new Error(data.message || 'อัปโหลดไม่สำเร็จ');
+        }
+      } catch (err) {
+        console.error('Drive upload error:', err);
+        alert(`ไม่สามารถบันทึกลง Google Drive ได้: ${err.message}`);
+      } finally {
+        btnSaveDrive.disabled = false;
+        btnSaveDrive.innerHTML = originalHtml;
+      }
+    });
+
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    // Initialize
+    renderStickerGallery('all');
+    refreshCameraList();
+  </script>
+</body>
+</html>
